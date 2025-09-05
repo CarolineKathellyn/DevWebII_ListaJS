@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classificação de Faixa Etária</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 1.1em;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s, transform 0.2s;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #ff9a9e;
+            transform: translateY(-2px);
+        }
+
+        button {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin: 20px 10px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(255, 154, 158, 0.4);
+        }
+
+        .resultado {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 15px;
+            font-size: 1.3em;
+            font-weight: 500;
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .resultado.show {
+            display: block;
+        }
+
+        .crianca { background-color: #fff3cd; color: #856404; border: 2px solid #ffeaa7; }
+        .jovem { background-color: #d1ecf1; color: #0c5460; border: 2px solid #bee5eb; }
+        .adulto { background-color: #d4edda; color: #155724; border: 2px solid #c3e6cb; }
+        .idoso { background-color: #e2e3e5; color: #383d41; border: 2px solid #d6d8db; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .clear-btn {
+            background: #6c757d;
+        }
+
+        .clear-btn:hover {
+            background: #545b62;
+            box-shadow: 0 10px 25px rgba(108, 117, 125, 0.4);
+        }
+
+        .age-ranges {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .age-ranges h3 {
+            color: #495057;
+            margin-bottom: 15px;
+        }
+
+        .age-ranges div {
+            margin: 8px 0;
+            padding: 5px 10px;
+            border-radius: 5px;
+            background: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="icon">👥</div>
+        <h1>Classificação Etária</h1>
+        
+        <div class="age-ranges">
+            <h3>📋 Faixas Etárias:</h3>
+            <div>🧒 <strong>Criança:</strong> 0 a 14 anos</div>
+            <div>🌟 <strong>Jovem:</strong> 15 a 29 anos</div>
+            <div>💼 <strong>Adulto:</strong> 30 a 59 anos</div>
+            <div>👴 <strong>Idoso:</strong> 60+ anos</div>
+        </div>
+        
+        <form id="idadeForm">
+            <div class="form-group">
+                <label for="idade">Digite sua idade:</label>
+                <input type="number" id="idade" required placeholder="Ex: 25" min="0" max="120">
+            </div>
+            
+            <button type="submit">Classificar Idade</button>
+            <button type="button" class="clear-btn" onclick="limparFormulario()">Limpar</button>
+        </form>
+        
+        <div id="resultado" class="resultado"></div>
+    </div>
+
+    <script>
+        document.getElementById('idadeForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const idade = parseInt(document.getElementById('idade').value);
+            
+            let classificacao, classe, emoji, descricao;
+            
+            if (idade >= 0 && idade < 15) {
+                classificacao = "Criança";
+                classe = "crianca";
+                emoji = "🧒";
+                descricao = "Fase de desenvolvimento e aprendizado!";
+            } else if (idade >= 15 && idade < 30) {
+                classificacao = "Jovem";
+                classe = "jovem";
+                emoji = "🌟";
+                descricao = "Período de energia e descobertas!";
+            } else if (idade >= 30 && idade < 60) {
+                classificacao = "Adulto";
+                classe = "adulto";
+                emoji = "💼";
+                descricao = "Fase de maturidade e responsabilidade!";
+            } else if (idade >= 60) {
+                classificacao = "Idoso";
+                classe = "idoso";
+                emoji = "👴";
+                descricao = "Tempo de sabedoria e experiência!";
+            } else {
+                classificacao = "Idade inválida";
+                classe = "jovem";
+                emoji = "❌";
+                descricao = "Por favor, digite uma idade válida.";
+            }
+            
+            // Exibir resultado
+            const resultadoDiv = document.getElementById('resultado');
+            resultadoDiv.className = `resultado ${classe} show`;
+            resultadoDiv.innerHTML = `
+                <h3>${emoji} Resultado</h3>
+                <p>Com <strong>${idade} anos</strong>, você é classificado como: <strong>${classificacao}</strong></p>
+                <p><em>${descricao}</em></p>
+            `;
+        });
+        
+        function limparFormulario() {
+            document.getElementById('idadeForm').reset();
+            document.getElementById('resultado').classList.remove('show');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Frete</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            max-width: 700px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 1.1em;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s, transform 0.2s;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #11998e;
+            transform: translateY(-2px);
+        }
+
+        button {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin: 20px 10px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(17, 153, 142, 0.4);
+        }
+
+        .resultado {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 15px;
+            font-size: 1.1em;
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+            background-color: #f8f9fa;
+            border: 2px solid #dee2e6;
+            color: #495057;
+        }
+
+        .resultado.show {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .clear-btn {
+            background: #6c757d;
+        }
+
+        .clear-btn:hover {
+            background: #545b62;
+            box-shadow: 0 10px 25px rgba(108, 117, 125, 0.4);
+        }
+
+        .info-panel {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .info-panel h3 {
+            color: #495057;
+            margin-bottom: 15px;
+        }
+
+        .regioes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .regiao-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid #e9ecef;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin-right: 10px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .resultado-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            padding: 8px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .resultado-total {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #11998e;
+            border-top: 2px solid #11998e;
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="icon">🚛</div>
+        <h1>Calculadora de Frete</h1>
+        
+        <div class="info-panel">
+            <h3>📦 Informações de Frete</h3>
+            <div class="regioes-grid">
+                <div class="regiao-card">
+                    <strong>🌆 Sudeste</strong><br>
+                    R$ 1,20 por peça<br>
+                    <small>Desconto: 12% (>1000 peças)</small>
+                </div>
+                <div class="regiao-card">
+                    <strong>❄️ Sul</strong><br>
+                    R$ 1,00 por peça<br>
+                    <small>Desconto: 15% (>1000 peças)</small>
+                </div>
+                <div class="regiao-card">
+                    <strong>🌾 Centro-oeste</strong><br>
+                    R$ 1,25 por peça<br>
+                    <small>Desconto: 8% (>1000 peças)</small>
+                </div>
+            </div>
+            <p style="margin-top: 15px;"><strong>📍 Taxa de rastreamento:</strong> R$ 200,00</p>
+        </div>
+        
+        <form id="freteForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="combustivel">Preço do combustível (R$/litro):</label>
+                    <input type="number" id="combustivel" required placeholder="Ex: 5.50" min="0" step="0.01">
+                </div>
+                
+                <div class="form-group">
+                    <label for="distancia">Distância (km):</label>
+                    <input type="number" id="distancia" required placeholder="Ex: 500" min="0">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="pecas">Quantidade de peças:</label>
+                    <input type="number" id="pecas" required placeholder="Ex: 1200" min="1">
+                </div>
+                
+                <div class="form-group">
+                    <label for="regiao">Região de entrega:</label>
+                    <select id="regiao" required>
+                        <option value="">Selecione a região</option>
+                        <option value="1">Sudeste</option>
+                        <option value="2">Sul</option>
+                        <option value="3">Centro-oeste</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="rastreamento">
+                    <label for="rastreamento">Desejo rastreamento (+R$ 200,00)</label>
+                </div>
+            </div>
+            
+            <button type="submit">Calcular Frete</button>
+            <button type="button" class="clear-btn" onclick="limparFormulario()">Limpar</button>
+        </form>
+        
+        <div id="resultado" class="resultado"></div>
+    </div>
+
+    <script>
+        document.getElementById('freteForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const precoCombustivel = parseFloat(document.getElementById('combustivel').value);
+            const distanciaKm = parseInt(document.getElementById('distancia').value);
+            const qtdPecas = parseInt(document.getElementById('pecas').value);
+            const regiaoNum = parseInt(document.getElementById('regiao').value);
+            const temRastreamento = document.getElementById('rastreamento').checked;
+            
+            // Valores por região (Sudeste, Sul, Centro-oeste)
+            const valoresPorPeca = [1.20, 1.00, 1.25];
+            const descontos = [0.12, 0.15, 0.08];
+            const nomeRegioes = ['Sudeste', 'Sul', 'Centro-oeste'];
+            
+            // Taxa de rastreamento
+            let taxaRastreamento = 0;
+            if (temRastreamento) {
+                taxaRastreamento = 200.00;
+            }
+            
+            // Cálculo do frete por peças
+            let fretePecas = 0;
+            const valorPorPeca = valoresPorPeca[regiaoNum - 1];
+            
+            if (qtdPecas <= 1000) {
+                fretePecas = qtdPecas * valorPorPeca;
+            } else {
+                // Mil peças com valor normal
+                fretePecas = 1000 * valorPorPeca;
+                
+                // Peças excedentes com desconto
+                const pecasExcedentes = qtdPecas - 1000;
+                const desconto = descontos[regiaoNum - 1];
+                const valorComDesconto = valorPorPeca * (1 - desconto);
+                fretePecas += pecasExcedentes * valorComDesconto;
+            }
+            
+            // Cálculo do frete por quilômetro
+            const fretePorKm = distanciaKm * precoCombustivel;
+            
+            // Total do frete
+            const totalFrete = taxaRastreamento + fretePecas + fretePorKm;
+            
+            // Exibir resultado
+            const resultadoDiv = document.getElementById('resultado');
+            resultadoDiv.className = 'resultado show';
+            resultadoDiv.innerHTML = `
+                <h3>📋 Resumo do Frete</h3>
+                <div class="resultado-item">
+                    <span><strong>Região:</strong> ${nomeRegioes[regiaoNum - 1]}</span>
+                    <span>${qtdPecas} peças</span>
+                </div>
+                <div class="resultado-item">
+                    <span>Taxa do rastreamento:</span>
+                    <span>R$ ${taxaRastreamento.toFixed(2)}</span>
+                </div>
+                <div class="resultado-item">
+                    <span>Valor do frete pelas peças:</span>
+                    <span>R$ ${fretePecas.toFixed(2)}</span>
+                </div>
+                <div class="resultado-item">
+                    <span>Valor do frete por quilômetro:</span>
+                    <span>R$ ${fretePorKm.toFixed(2)}</span>
+                </div>
+                <div class="resultado-item resultado-total">
+                    <span>Total do frete:</span>
+                    <span>R$ ${totalFrete.toFixed(2)}</span>
+                </div>
+            `;
+        });
+        
+        function limparFormulario() {
+            document.getElementById('freteForm').reset();
+            document.getElementById('resultado').classList.remove('show');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Folha de Pagamento - Hotel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            max-width: 700px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 1.1em;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s, transform 0.2s;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin: 20px 10px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .resultado {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 15px;
+            font-size: 1.1em;
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+            background-color: #f8f9fa;
+            border: 2px solid #dee2e6;
+            color: #495057;
+        }
+
+        .resultado.show {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .clear-btn {
+            background: #6c757d;
+        }
+
+        .clear-btn:hover {
+            background: #545b62;
+            box-shadow: 0 10px 25px rgba(108, 117, 125, 0.4);
+        }
+
+        .info-panel {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .info-panel h3 {
+            color: #495057;
+            margin-bottom: 15px;
+        }
+
+        .tabela-valores {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .valor-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .resultado-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            padding: 8px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .resultado-final {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #667eea;
+            border-top: 2px solid #667eea;
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="icon">🏨</div>
+        <h1>Folha de Pagamento</h1>
+        <p style="margin-bottom: 30px; color: #666;">Rede Hoteleira</p>
+        
+        <div class="info-panel">
+            <h3>💼 Tabela de Valores da Hora</h3>
+            <div class="tabela-valores">
+                <div class="valor-card">
+                    <strong>👤 Funcionário</strong><br>
+                    Matutino/Vespertino: 3% do salário mínimo<br>
+                    Noturno: 4% do salário mínimo
+                </div>
+                <div class="valor-card">
+                    <strong>👔 Gerente</strong><br>
+                    Matutino/Vespertino: 5% do salário mínimo<br>
+                    Noturno: 6% do salário mínimo
+                </div>
+            </div>
+        </div>
+        
+        <form id="folhaForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="codigo">Código do funcionário:</label>
+                    <input type="number" id="codigo" required placeholder="Ex: 1001" min="1">
+                </div>
+                
+                <div class="form-group">
+                    <label for="horas">Horas trabalhadas no mês:</label>
+                    <input type="number" id="horas" required placeholder="Ex: 160" min="1" max="300">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="turno">Turno de trabalho:</label>
+                    <select id="turno" required>
+                        <option value="">Selecione o turno</option>
+                        <option value="M">Matutino</option>
+                        <option value="V">Vespertino</option>
+                        <option value="N">Noturno</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="categoria">Categoria:</label>
+                    <select id="categoria" required>
+                        <option value="">Selecione a categoria</option>
+                        <option value="F">Funcionário</option>
+                        <option value="G">Gerente</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="salarioMinimo">Valor do salário mínimo (R$):</label>
+                <input type="number" id="salarioMinimo" required placeholder="Ex: 1320.00" min="0" step="0.01">
+            </div>
+            
+            <button type="submit">Calcular Folha</button>
+            <button type="button" class="clear-btn" onclick="limparFormulario()">Limpar</button>
+        </form>
+        
+        <div id="resultado" class="resultado"></div>
+    </div>
+
+    <script>
+        document.getElementById('folhaForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const codigo = parseInt(document.getElementById('codigo').value);
+            const horas = parseInt(document.getElementById('horas').value);
+            const turno = document.getElementById('turno').value;
+            const categoria = document.getElementById('categoria').value;
+            const salarioMin = parseFloat(document.getElementById('salarioMinimo').value);
+            
+            // Cálculo do valor da hora trabalhada
+            let valorHora = 0;
+            let descricaoTurno = '';
+            let descricaoCategoria = '';
+            
+            // Determinar descrições
+            switch(turno) {
+                case 'M': descricaoTurno = 'Matutino'; break;
+                case 'V': descricaoTurno = 'Vespertino'; break;
+                case 'N': descricaoTurno = 'Noturno'; break;
+            }
+            
+            switch(categoria) {
+                case 'F': descricaoCategoria = 'Funcionário'; break;
+                case 'G': descricaoCategoria = 'Gerente'; break;
+            }
+            
+            // Usar switch para categoria e turno
+            switch (categoria) {
+                case 'F': // Funcionário
+                    switch (turno) {
+                        case 'M': // Matutino
+                        case 'V': // Vespertino
+                            valorHora = salarioMin * 0.03;
+                            break;
+                        case 'N': // Noturno
+                            valorHora = salarioMin * 0.04;
+                            break;
+                    }
+                    break;
+                case 'G': // Gerente
+                    switch (turno) {
+                        case 'M': // Matutino
+                        case 'V': // Vespertino
+                            valorHora = salarioMin * 0.05;
+                            break;
+                        case 'N': // Noturno
+                            valorHora = salarioMin * 0.06;
+                            break;
+                    }
+                    break;
+            }
+            
+            // Cálculo do salário inicial
+            const salarioInicial = valorHora * horas;
+            
+            // Cálculo do auxílio alimentação
+            let auxilioAlimentacao = 0;
+            let faixaAuxilio = '';
+            
+            if (salarioInicial <= salarioMin) {
+                auxilioAlimentacao = salarioMin * 0.20;
+                faixaAuxilio = '20% (até 1 SM)';
+            } else if (salarioInicial > salarioMin && salarioInicial <= salarioMin * 2) {
+                auxilioAlimentacao = salarioMin * 0.15;
+                faixaAuxilio = '15% (1 a 2 SM)';
+            } else if (salarioInicial > salarioMin * 2 && salarioInicial <= salarioMin * 3) {
+                auxilioAlimentacao = salarioMin * 0.05;
+                faixaAuxilio = '5% (2 a 3 SM)';
+            } else {
+                auxilioAlimentacao = 0;
+                faixaAuxilio = '0% (acima de 3 SM)';
+            }
+            
+            // Salário final
+            const salarioFinal = salarioInicial + auxilioAlimentacao;
+            
+            // Exibir resultado
+            const resultadoDiv = document.getElementById('resultado');
+            resultadoDiv.className = 'resultado show';
+            resultadoDiv.innerHTML = `
+                <h3>💰 Resultado da Folha de Pagamento</h3>
+                <div class="resultado-item">
+                    <span><strong>Código do funcionário:</strong></span>
+                    <span>${codigo}</span>
+                </div>
+                <div class="resultado-item">
+                    <span><strong>Categoria/Turno:</strong></span>
+                    <span>${descricaoCategoria} - ${descricaoTurno}</span>
+                </div>
+                <div class="resultado-item">
+                    <span><strong>Horas trabalhadas:</strong></span>
+                    <span>${horas} horas</span>
+                </div>
+                <div class="resultado-item">
+                    <span><strong>Valor da hora trabalhada:</strong></span>
+                    <span>R$ ${valorHora.toFixed(2)}</span>
+                </div>
+                <div class="resultado-item">
+                    <span><strong>Salário inicial:</strong></span>
+                    <span>R$ ${salarioInicial.toFixed(2)}</span>
+                </div>
+                <div class="resultado-item">
+                    <span><strong>Auxílio alimentação (${faixaAuxilio}):</strong></span>
+                    <span>R$ ${auxilioAlimentacao.toFixed(2)}</span>
+                </div>
+                <div class="resultado-item resultado-final">
+                    <span><strong>Salário final:</strong></span>
+                    <span>R$ ${salarioFinal.toFixed(2)}</span>
+                </div>
+            `;
+        });
+        
+        function limparFormulario() {
+            document.getElementById('folhaForm').reset();
+            document.getElementById('resultado').classList.remove('show');
+        }
+    </script>
+</body>
+</html>

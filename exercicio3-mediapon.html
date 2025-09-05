@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cálculo de Média Ponderada</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 1.1em;
+        }
+
+        .peso-info {
+            font-size: 0.9em;
+            color: #666;
+            font-style: italic;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s, transform 0.2s;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin: 20px 10px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .resultado {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 15px;
+            font-size: 1.2em;
+            font-weight: 500;
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .resultado.show {
+            display: block;
+        }
+
+        .aprovado { background-color: #d4edda; color: #155724; border: 2px solid #c3e6cb; }
+        .prova-final { background-color: #fff3cd; color: #856404; border: 2px solid #ffeaa7; }
+        .reprovado { background-color: #f8d7da; color: #721c24; border: 2px solid #f5c6cb; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .clear-btn {
+            background: #6c757d;
+        }
+
+        .clear-btn:hover {
+            background: #545b62;
+            box-shadow: 0 10px 25px rgba(108, 117, 125, 0.4);
+        }
+
+        .info-panel {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .info-panel h3 {
+            color: #495057;
+            margin-bottom: 15px;
+        }
+
+        .criterios {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .criterio {
+            padding: 10px;
+            border-radius: 5px;
+            background: white;
+            text-align: center;
+        }
+
+        .media-display {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="icon">🎓</div>
+        <h1>Média Ponderada</h1>
+        
+        <div class="info-panel">
+            <h3>📚 Sistema de Avaliação</h3>
+            <div class="criterios">
+                <div class="criterio">
+                    <strong>Atividades Avaliativas</strong><br>
+                    <span class="peso-info">Peso: 1</span>
+                </div>
+                <div class="criterio">
+                    <strong>Avaliação Teórica</strong><br>
+                    <span class="peso-info">Peso: 2</span>
+                </div>
+                <div class="criterio">
+                    <strong>Avaliação Prática</strong><br>
+                    <span class="peso-info">Peso: 7</span>
+                </div>
+                <div class="criterio">
+                    <strong>Critérios</strong><br>
+                    <span class="peso-info">0-3.9: Reprovado<br>4-6.9: Prova Final<br>7-10: Aprovado</span>
+                </div>
+            </div>
+        </div>
+        
+        <form id="mediaForm">
+            <div class="form-group">
+                <label for="nota1">Nota das Atividades Avaliativas:
+                    <span class="peso-info">(Peso: 1)</span>
+                </label>
+                <input type="number" id="nota1" required placeholder="0.0 - 10.0" min="0" max="10" step="0.1">
+            </div>
+            
+            <div class="form-group">
+                <label for="nota2">Nota da Avaliação Teórica:
+                    <span class="peso-info">(Peso: 2)</span>
+                </label>
+                <input type="number" id="nota2" required placeholder="0.0 - 10.0" min="0" max="10" step="0.1">
+            </div>
+            
+            <div class="form-group">
+                <label for="nota3">Nota da Avaliação Prática:
+                    <span class="peso-info">(Peso: 7)</span>
+                </label>
+                <input type="number" id="nota3" required placeholder="0.0 - 10.0" min="0" max="10" step="0.1">
+            </div>
+            
+            <button type="submit">Calcular Média</button>
+            <button type="button" class="clear-btn" onclick="limparFormulario()">Limpar</button>
+        </form>
+        
+        <div id="resultado" class="resultado"></div>
+    </div>
+
+    <script>
+        document.getElementById('mediaForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const nota1 = parseFloat(document.getElementById('nota1').value);
+            const nota2 = parseFloat(document.getElementById('nota2').value);
+            const nota3 = parseFloat(document.getElementById('nota3').value);
+            
+            // Pesos
+            const peso1 = 1;
+            const peso2 = 2;
+            const peso3 = 7;
+            
+            // Cálculo da média ponderada
+            const mediaPonderada = ((peso1 * nota1) + (peso2 * nota2) + (peso3 * nota3)) / (peso1 + peso2 + peso3);
+            
+            let situacao, classe, emoji, descricao;
+            
+            if (mediaPonderada >= 0 && mediaPonderada < 4.0) {
+                situacao = "Reprovado";
+                classe = "reprovado";
+                emoji = "❌";
+                descricao = "Infelizmente, você não atingiu a média mínima.";
+            } else if (mediaPonderada >= 4.0 && mediaPonderada < 7.0) {
+                situacao = "Prova Final";
+                classe = "prova-final";
+                emoji = "⚠️";
+                descricao = "Você precisará fazer a prova final para ser aprovado.";
+            } else if (mediaPonderada >= 7.0 && mediaPonderada <= 10.0) {
+                situacao = "Aprovado";
+                classe = "aprovado";
+                emoji = "✅";
+                descricao = "Parabéns! Você foi aprovado por média.";
+            }
+            
+            // Exibir resultado
+            const resultadoDiv = document.getElementById('resultado');
+            resultadoDiv.className = `resultado ${classe} show`;
+            resultadoDiv.innerHTML = `
+                <h3>${emoji} Resultado Final</h3>
+                <div class="media-display">${mediaPonderada.toFixed(1)}</div>
+                <p><strong>Situação:</strong> ${situacao}</p>
+                <p><em>${descricao}</em></p>
+                <hr style="margin: 15px 0;">
+                <p><small>
+                    <strong>Cálculo:</strong><br>
+                    (${nota1} × 1 + ${nota2} × 2 + ${nota3} × 7) ÷ 10 = ${mediaPonderada.toFixed(1)}
+                </small></p>
+            `;
+        });
+        
+        function limparFormulario() {
+            document.getElementById('mediaForm').reset();
+            document.getElementById('resultado').classList.remove('show');
+        }
+    </script>
+</body>
+</html>

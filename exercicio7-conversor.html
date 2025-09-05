@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversor de Data por Extenso</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 1.1em;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s, transform 0.2s;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin: 20px 10px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .resultado {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 15px;
+            font-size: 1.3em;
+            font-weight: 500;
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .resultado.show {
+            display: block;
+        }
+
+        .resultado.sucesso {
+            background-color: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .resultado.erro {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .clear-btn {
+            background: #6c757d;
+        }
+
+        .clear-btn:hover {
+            background: #545b62;
+            box-shadow: 0 10px 25px rgba(108, 117, 125, 0.4);
+        }
+
+        .exemplo {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .exemplo h3 {
+            color: #495057;
+            margin-bottom: 15px;
+        }
+
+        .input-preview {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-size: 1.1em;
+            color: #495057;
+            border: 2px solid #dee2e6;
+            display: none;
+        }
+
+        .input-preview.show {
+            display: block;
+        }
+
+        .historico {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            text-align: left;
+            display: none;
+        }
+
+        .historico.show {
+            display: block;
+        }
+
+        .historico-item {
+            padding: 10px;
+            margin: 8px 0;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .data-numerica {
+            font-family: monospace;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .data-extenso {
+            font-style: italic;
+            color: #495057;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="icon">📅</div>
+        <h1>Conversor de Data</h1>
+        <p style="margin-bottom: 30px; color: #666;">Para formato por extenso</p>
+        
+        <div class="exemplo">
+            <h3>📝 Como usar:</h3>
+            <p><strong>Formato de entrada:</strong> dd/mm/aaaa</p>
+            <p><strong>Exemplo:</strong> 31/08/2012 → 31 de agosto de 2012</p>
+        </div>
+        
+        <form id="dataForm">
+            <div class="form-group">
+                <label for="data">Digite uma data:</label>
+                <input type="text" id="data" required placeholder="dd/mm/aaaa (ex: 31/08/2012)" 
+                       pattern="[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}" maxlength="10">
+                <small style="color: #666; font-style: italic;">
+                    Use o formato: dia/mês/ano (dd/mm/aaaa)
+                </small>
+            </div>
+            
+            <button type="submit">Converter Data</button>
+            <button type="button" class="clear-btn" onclick="limparFormulario()">Limpar</button>
+            <button type="button" class="clear-btn" onclick="toggleHistorico()">Histórico</button>
+        </form>
+        
+        <div id="input-preview" class="input-preview"></div>
+        <div id="resultado" class="resultado"></div>
+        
+        <div id="historico" class="historico">
+            <h4>📝 Histórico de Conversões</h4>
+            <div id="historico-lista"></div>
+            <button type="button" class="clear-btn" onclick="limparHistorico()" style="margin-top: 15px; font-size: 14px; padding: 8px 16px;">Limpar Histórico</button>
+        </div>
+    </div>
+
+    <script>
+        let historicoConversoes = [];
+
+        // Array com os nomes dos meses (conforme especificado no exercício)
+        const meses = [
+            '', // Índice 0 vazio para facilitar
+            'janeiro', 'fevereiro', 'março', 'abril',
+            'maio', 'junho', 'julho', 'agosto',
+            'setembro', 'outubro', 'novembro', 'dezembro'
+        ];
+
+        // Função principal de conversão
+        function converterDataParaExtenso(dataInput) {
+            // Usar split para quebrar a string (conforme especificado)
+            const partesData = dataInput.split('/');
+            
+            if (partesData.length !== 3) {
+                return { erro: 'Formato de data inválido! Use dd/mm/aaaa' };
+            }
+            
+            const dia = partesData[0];
+            const mes = parseInt(partesData[1]);
+            const ano = partesData[2];
+            
+            // Validações
+            if (mes < 1 || mes > 12) {
+                return { erro: 'Mês inválido! Use valores de 1 a 12.' };
+            }
+            
+            if (dia < 1 || dia > 31) {
+                return { erro: 'Dia inválido!' };
+            }
+            
+            if (ano.length !== 4) {
+                return { erro: 'Ano deve ter 4 dígitos!' };
+            }
+            
+            const nomeMes = meses[mes];
+            const dataExtenso = `${dia} de ${nomeMes} de ${ano}`;
+            
+            return { sucesso: true, dataExtenso: dataExtenso };
+        }
+
+        // Preview em tempo real
+        document.getElementById('data').addEventListener('input', function() {
+            const valor = this.value;
+            const preview = document.getElementById('input-preview');
+            
+            if (valor.length >= 8) {
+                const resultado = converterDataParaExtenso(valor);
+                if (resultado.sucesso) {
+                    preview.innerHTML = `<strong>Preview:</strong> ${resultado.dataExtenso}`;
+                    preview.className = 'input-preview show';
+                } else {
+                    preview.innerHTML = `<strong>Erro:</strong> ${resultado.erro}`;
+                    preview.className = 'input-preview show';
+                }
+            } else {
+                preview.classList.remove('show');
+            }
+        });
+
+        // Formatação automática da data
+        document.getElementById('data').addEventListener('input', function(e) {
+            let valor = e.target.value.replace(/\D/g, ''); // Remove não dígitos
+            
+            // Adiciona as barras automaticamente
+            if (valor.length >= 2) {
+                valor = valor.substring(0, 2) + '/' + valor.substring(2);
+            }
+            if (valor.length >= 5) {
+                valor = valor.substring(0, 5) + '/' + valor.substring(5, 9);
+            }
+            
+            e.target.value = valor;
+        });
+
+        // Submissão do formulário
+        document.getElementById('dataForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const dataInput = document.getElementById('data').value;
+            const resultado = converterDataParaExtenso(dataInput);
+            const resultadoDiv = document.getElementById('resultado');
+            
+            if (resultado.sucesso) {
+                // Adicionar ao histórico
+                historicoConversoes.unshift({
+                    original: dataInput,
+                    extenso: resultado.dataExtenso,
+                    timestamp: new Date().toLocaleTimeString()
+                });
+                
+                // Limitar histórico a 10 itens
+                if (historicoConversoes.length > 10) {
+                    historicoConversoes = historicoConversoes.slice(0, 10);
+                }
+                
+                // Exibir resultado
+                resultadoDiv.className = 'resultado sucesso show';
+                resultadoDiv.innerHTML = `
+                    <h3>✅ Conversão Realizada</h3>
+                    <div style="margin: 20px 0;">
+                        <div class="data-numerica" style="font-size: 1.2em; margin-bottom: 10px;">
+                            ${dataInput}
+                        </div>
+                        <div style="font-size: 1.1em; margin-bottom: 10px;">↓</div>
+                        <div class="data-extenso" style="font-size: 1.4em; font-weight: bold;">
+                            ${resultado.dataExtenso}
+                        </div>
+                    </div>
+                `;
+                
+                // Atualizar histórico
+                atualizarHistorico();
+            } else {
+                resultadoDiv.className = 'resultado erro show';
+                resultadoDiv.innerHTML = `
+                    <h3>❌ Erro na Conversão</h3>
+                    <p>${resultado.erro}</p>
+                    <p style="margin-top: 15px; font-size: 0.9em;">
+                        <strong>Exemplo correto:</strong> 31/08/2012
+                    </p>
+                `;
+            }
+        });
+
+        function atualizarHistorico() {
+            const historicoLista = document.getElementById('historico-lista');
+            historicoLista.innerHTML = '';
+            
+            if (historicoConversoes.length === 0) {
+                historicoLista.innerHTML = '<p style="color: #666; font-style: italic;">Nenhuma conversão realizada ainda.</p>';
+                return;
+            }
+            
+            historicoConversoes.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'historico-item';
+                div.innerHTML = `
+                    <div>
+                        <div class="data-numerica">${item.original}</div>
+                        <div class="data-extenso">${item.extenso}</div>
+                    </div>
+                    <small style="color: #666;">${item.timestamp}</small>
+                `;
+                historicoLista.appendChild(div);
+            });
+        }
+
+        function limparFormulario() {
+            document.getElementById('dataForm').reset();
+            document.getElementById('resultado').classList.remove('show');
+            document.getElementById('input-preview').classList.remove('show');
+        }
+
+        function toggleHistorico() {
+            const historico = document.getElementById('historico');
+            if (historico.classList.contains('show')) {
+                historico.classList.remove('show');
+            } else {
+                historico.classList.add('show');
+                atualizarHistorico();
+            }
+        }
+
+        function limparHistorico() {
+            historicoConversoes = [];
+            atualizarHistorico();
+        }
+
+        // Exemplos rápidos
+        function inserirExemplo(data) {
+            document.getElementById('data').value = data;
+            document.getElementById('data').dispatchEvent(new Event('input'));
+        }
+
+        // Permitir submissão com Enter
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                const form = document.getElementById('dataForm');
+                if (form.checkValidity()) {
+                    form.dispatchEvent(new Event('submit'));
+                }
+            }
+        });
+
+        // Adicionar botões de exemplo
+        window.onload = function() {
+            const exemploDiv = document.querySelector('.exemplo');
+            exemploDiv.innerHTML += `
+                <div style="margin-top: 15px;">
+                    <strong>Exemplos rápidos:</strong><br>
+                    <button type="button" onclick="inserirExemplo('25/12/2023')" style="margin: 5px; padding: 5px 10px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 12px;">25/12/2023</button>
+                    <button type="button" onclick="inserirExemplo('01/01/2024')" style="margin: 5px; padding: 5px 10px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 12px;">01/01/2024</button>
+                    <button type="button" onclick="inserirExemplo('15/08/1990')" style="margin: 5px; padding: 5px 10px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 12px;">15/08/1990</button>
+                </div>
+            `;
+        };
+    </script>
+</body>
+</html>
